@@ -1,0 +1,12 @@
+[Unit]
+Description=Generate DeepSeek expert taxonomy proposals using qpipe
+Requires=qpipe.service
+After=qpipe.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/DeepSeek-from-Scratch
+ExecStartPre=/usr/bin/python3 taxonomy/wait_qpipe.py
+ExecStart=/usr/bin/python3 taxonomy/generate_examples.py
+TimeoutStartSec=infinity
+

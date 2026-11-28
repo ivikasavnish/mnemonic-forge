@@ -1,0 +1,80 @@
+{
+  "version": "0.1.0",
+  "status": "pilot",
+  "purpose": "Content labels for annotation and affinity-guided MoE routing experiments; labels are not expert indices.",
+  "annotation_unit": "A coherent passage or problem with its solution; preserve equations and paragraph boundaries.",
+  "domains": [
+    {"id": "math", "description": "Mathematical objects, methods, proofs, and problems.", "topics": [
+      {"id": "math.arithmetic", "include": "Numbers, fractions, ratios, percentages, units, elementary calculations.", "exclude": "Symbolic equation solving: algebra."},
+      {"id": "math.algebra", "include": "Equations, inequalities, polynomials, functions, abstract algebra.", "exclude": "Vectors and matrices as main subject: linear algebra."},
+      {"id": "math.geometry", "include": "Shapes, spatial relationships, coordinate geometry, trigonometry, topology.", "exclude": "Physical motion as main subject: physics.mechanics."},
+      {"id": "math.calculus_analysis", "include": "Limits, derivatives, integrals, series, real and complex analysis.", "exclude": "Differential equations as main subject: differential equations."},
+      {"id": "math.linear_algebra", "include": "Vectors, matrices, linear maps, eigenvalues, vector spaces.", "exclude": "General polynomial equations: algebra."},
+      {"id": "math.probability_statistics", "include": "Probability, distributions, inference, estimation, experimental statistics.", "exclude": "Mentioning a measured quantity alone does not qualify."},
+      {"id": "math.discrete_number_theory", "include": "Combinatorics, graphs, logic, integers, primes, modular arithmetic.", "exclude": "Software implementation alone: general.computing."},
+      {"id": "math.differential_equations", "include": "ODEs, PDEs, dynamical systems, solution methods.", "exclude": "Routine differentiation: calculus and analysis."},
+      {"id": "math.numerical_optimization", "include": "Numerical approximation, numerical stability, optimization, operations research.", "exclude": "Computer performance optimization alone: general.computing."}
+    ]},
+    {"id": "physics", "description": "Physical laws, matter, energy, and their quantitative models.", "topics": [
+      {"id": "physics.mechanics", "include": "Motion, forces, energy, fluids, elasticity, classical dynamics.", "exclude": "Biological movement without physical analysis: biology."},
+      {"id": "physics.electromagnetism", "include": "Electricity, magnetism, fields, circuits, electromagnetic waves.", "exclude": "Circuit manufacturing procedures without physical explanation: general.engineering."},
+      {"id": "physics.thermodynamics", "include": "Heat, temperature, entropy, statistical mechanics.", "exclude": "Reaction equilibria as main subject: chemistry.physical."},
+      {"id": "physics.waves_optics", "include": "Oscillations, sound, wave propagation, lenses, interference.", "exclude": "Astronomical observation as main subject: astronomy."},
+      {"id": "physics.modern", "include": "Quantum mechanics, relativity, nuclear and particle physics, condensed matter.", "exclude": "Atomic bonding as main subject: chemistry."}
+    ]},
+    {"id": "chemistry", "description": "Composition, properties, transformations, and interactions of substances.", "topics": [
+      {"id": "chemistry.general_inorganic", "include": "Atoms, periodic trends, bonding, stoichiometry, inorganic substances.", "exclude": "Nuclear reactions as main subject: physics.modern."},
+      {"id": "chemistry.organic", "include": "Carbon compounds, organic reactions, mechanisms, synthesis.", "exclude": "Cellular metabolic pathways as main subject: biology.molecular_cellular."},
+      {"id": "chemistry.physical", "include": "Chemical kinetics, equilibria, electrochemistry, molecular thermodynamics.", "exclude": "General heat engines: physics.thermodynamics."},
+      {"id": "chemistry.analytical_materials", "include": "Chemical measurement, spectroscopy, separations, polymers, material chemistry.", "exclude": "Mechanical material behavior without chemical content: physics.mechanics."}
+    ]},
+    {"id": "biology", "description": "Living systems from molecules to ecosystems.", "topics": [
+      {"id": "biology.molecular_cellular", "include": "Cells, biochemistry, metabolism, molecular biology.", "exclude": "Organic synthesis without biological context: chemistry.organic."},
+      {"id": "biology.genetics_evolution", "include": "Inheritance, genomes, population genetics, adaptation, evolution.", "exclude": "Generic statistical methods without biological interpretation: math.probability_statistics."},
+      {"id": "biology.organisms_physiology", "include": "Anatomy, physiology, botany, zoology, microbiology, biological disease mechanisms.", "exclude": "Personal treatment recommendations: general.health."},
+      {"id": "biology.ecology", "include": "Ecosystems, populations, species interactions, biodiversity.", "exclude": "Atmospheric climate processes as main subject: earth_environment.climate."}
+    ]},
+    {"id": "earth_environment", "description": "Earth systems, climate, and environmental processes.", "topics": [
+      {"id": "earth_environment.geoscience", "include": "Geology, rocks, tectonics, geophysics, Earth's history.", "exclude": "Planet formation beyond Earth as main subject: astronomy."},
+      {"id": "earth_environment.climate", "include": "Atmosphere, weather, climate mechanisms, climate modeling.", "exclude": "Climate policy without scientific explanation: general.humanities_society."},
+      {"id": "earth_environment.water_environment", "include": "Oceans, hydrology, pollution, environmental chemistry, resource cycles.", "exclude": "Species interactions as main subject: biology.ecology."}
+    ]},
+    {"id": "astronomy", "description": "Celestial objects, the universe, and astrophysical processes.", "topics": [
+      {"id": "astronomy.planetary", "include": "Planets, moons, solar systems, planetary formation.", "exclude": "Earth geology as main subject: earth_environment.geoscience."},
+      {"id": "astronomy.stellar_cosmology", "include": "Stars, galaxies, black holes, cosmology, observational astronomy.", "exclude": "Relativity without astronomical context: physics.modern."}
+    ]},
+    {"id": "general", "description": "Content outside the target math and natural-science domains; retain to avoid forced STEM labels.", "topics": [
+      {"id": "general.computing", "include": "Programming, software, computer systems, machine learning implementation.", "exclude": "Mathematical derivation as main subject: math."},
+      {"id": "general.engineering", "include": "Design, construction, manufacturing, applied technical procedures.", "exclude": "Explanation of underlying natural laws as main subject: corresponding science domain."},
+      {"id": "general.health", "include": "Clinical care, public health, personal health guidance.", "exclude": "Physiological mechanisms as main subject: biology.organisms_physiology."},
+      {"id": "general.humanities_society", "include": "History, economics, culture, policy, social sciences.", "exclude": "Scientific explanation within these contexts: corresponding science domain."},
+      {"id": "general.language_other", "include": "Language, fiction, everyday knowledge, other interpretable non-target content.", "exclude": "Unreadable or insufficient content: unknown status."}
+    ]}
+  ],
+  "annotation_rules": {
+    "primary": "Choose the domain and topic matching the main learning objective, not isolated keywords or dataset identity.",
+    "secondary": "Add at most two secondary topic IDs only when substantial explanatory content supports them; never repeat the primary topic.",
+    "mixed": "Use status mixed when multiple substantive subjects have no defensible primary; primary_domain and primary_topic must be null, and secondary_topics must contain two or three relevant topics.",
+    "unknown": "Use status unknown for insufficient, corrupted, or uninterpretable content; primary fields must be null and secondary_topics empty.",
+    "broad_domain": "A known domain may have primary_topic null when no listed topic fits; flag for taxonomy review rather than inventing IDs.",
+    "evidence": "Store a short verbatim supporting span from the original passage; unknown may use an empty span.",
+    "confidence": "Model-reported confidence is uncalibrated; use only for review triage, never as measured correctness.",
+    "difficulty": "Assign from prerequisite knowledge, not document length or vocabulary alone; use unknown if unclear.",
+    "quality": "Assess separately from subject. A math page can be low quality; an educational score does not establish factual correctness.",
+    "source": "Preserve source dataset, revision, subset, document ID or URL, and chunk offsets outside the annotation object.",
+    "routing": "Keep domain/topic IDs independent of expert IDs and MoE layer. Topic-to-expert affinity is a separate learned or configured mapping."
+  },
+  "annotation_fields": {
+    "taxonomy_version": "0.1.0",
+    "status": ["labeled", "mixed", "unknown"],
+    "primary_domain": "A domain ID or null",
+    "primary_topic": "A topic ID under primary_domain or null",
+    "secondary_topics": "Zero to three topic IDs, subject to status rules",
+    "content_type": ["exposition", "worked_example", "problem_only", "proof", "research", "procedure", "reference", "other", "unknown"],
+    "difficulty": ["elementary", "secondary", "undergraduate", "graduate_research", "unknown"],
+    "quality": ["usable", "review", "reject"],
+    "confidence": "Number between 0 and 1; uncalibrated",
+    "evidence": "Verbatim span from input",
+    "review_reason": "Short reason or empty string"
+  }
+}

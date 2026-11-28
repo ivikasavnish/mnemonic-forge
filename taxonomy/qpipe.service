@@ -1,0 +1,13 @@
+[Unit]
+Description=Local qpipe inference for taxonomy generation
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/qpipe
+ExecStart=%h/qpipe/qpipe -m %h/qpipe/models/qwen2.5-1.5b-instruct-q8_0.gguf -c g -g 1 -b 1 -x 8192 -S 8813 -H 127.0.0.1 -M 4096 -e 0 -N
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

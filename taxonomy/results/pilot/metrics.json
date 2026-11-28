@@ -1,0 +1,159 @@
+{
+  "records": 6,
+  "field_accuracy": {
+    "status": {
+      "correct": 4,
+      "total": 6,
+      "accuracy": 0.6666666666666666
+    },
+    "primary_domain": {
+      "correct": 3,
+      "total": 6,
+      "accuracy": 0.5
+    },
+    "primary_topic": {
+      "correct": 2,
+      "total": 6,
+      "accuracy": 0.3333333333333333
+    },
+    "secondary_topics": {
+      "correct": 4,
+      "total": 6,
+      "accuracy": 0.6666666666666666
+    },
+    "content_type": {
+      "correct": 4,
+      "total": 6,
+      "accuracy": 0.6666666666666666
+    },
+    "difficulty": {
+      "correct": 4,
+      "total": 6,
+      "accuracy": 0.6666666666666666
+    },
+    "quality": {
+      "correct": 4,
+      "total": 6,
+      "accuracy": 0.6666666666666666
+    }
+  },
+  "joint_status_domain_topic": {
+    "correct": 2,
+    "total": 6,
+    "accuracy": 0.3333333333333333
+  },
+  "errors": [
+    {
+      "record": 2,
+      "differences": {
+        "primary_domain": {
+          "reference": "physics",
+          "predicted": "math"
+        },
+        "primary_topic": {
+          "reference": "physics.mechanics",
+          "predicted": "math.algebra"
+        }
+      }
+    },
+    {
+      "record": 3,
+      "differences": {
+        "primary_topic": {
+          "reference": "math.differential_equations",
+          "predicted": "math.algebra"
+        },
+        "secondary_topics": {
+          "reference": [
+            "physics.thermodynamics"
+          ],
+          "predicted": []
+        },
+        "difficulty": {
+          "reference": "undergraduate",
+          "predicted": "secondary"
+        }
+      }
+    },
+    {
+      "record": 4,
+      "differences": {
+        "status": {
+          "reference": "mixed",
+          "predicted": "labeled"
+        },
+        "primary_domain": {
+          "reference": null,
+          "predicted": "math"
+        },
+        "primary_topic": {
+          "reference": null,
+          "predicted": "math.algebra"
+        },
+        "secondary_topics": {
+          "reference": [
+            "biology.molecular_cellular",
+            "math.discrete_number_theory"
+          ],
+          "predicted": []
+        },
+        "content_type": {
+          "reference": "exposition",
+          "predicted": "worked_example"
+        },
+        "quality": {
+          "reference": "review",
+          "predicted": "usable"
+        }
+      }
+    },
+    {
+      "record": 5,
+      "differences": {
+        "status": {
+          "reference": "labeled",
+          "predicted": "unknown"
+        },
+        "primary_domain": {
+          "reference": "general",
+          "predicted": null
+        },
+        "primary_topic": {
+          "reference": "general.humanities_society",
+          "predicted": null
+        }
+      }
+    },
+    {
+      "record": 6,
+      "differences": {
+        "content_type": {
+          "reference": "unknown",
+          "predicted": "worked_example"
+        },
+        "difficulty": {
+          "reference": "unknown",
+          "predicted": "secondary"
+        },
+        "quality": {
+          "reference": "reject",
+          "predicted": "usable"
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Tiny hand-authored smoke test, not an independent representative benchmark.",
+    "Null primary labels count as matches when both reference and prediction are null.",
+    "Structural validity does not establish factual correctness.",
+    "No training, routing improvement, or generalization claim is supported."
+  ],
+  "sha256": {
+    "reference": "f5866dd98e65c81e8f14d577c71c5e5e8ac6d361d00ea3fd1a7e08cab5cc9c71",
+    "predictions": "5d646a4f8c0428237abb2d057c2dbcd8ca962f520c3d4c735794c6ca7a4c8d0d",
+    "taxonomy": "cc5329e987d7c8147efae34def478c4494b8483ec9458d22f955d3f813440e8d"
+  },
+  "models": [
+    "qwen2.5-1.5b-instruct-q8_0"
+  ]
+}

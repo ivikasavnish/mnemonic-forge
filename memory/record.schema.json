@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source-grounded memory and derivation training record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "split_group", "task", "input", "target", "provenance", "verification"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "split_group": {"type": "string", "minLength": 1, "description": "All variants and chunks from the same source belong to one train/eval/test split."},
+    "task": {"enum": ["fact_recall", "evidence_lookup", "derivation", "insufficient_evidence"]},
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "context"],
+      "properties": {
+        "question": {"type": "string", "minLength": 1},
+        "context": {"type": "array", "items": {"$ref": "#/$defs/evidence"}}
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["route", "answer", "evidence", "derivation"],
+      "properties": {
+        "route": {"enum": ["recall", "retrieve", "derive", "abstain"]},
+        "answer": {"type": "string", "minLength": 1},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+        "derivation": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "Concise externally checkable solution steps, not hidden model reasoning."}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["source_id", "revision", "license", "generation_method"],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1},
+        "revision": {"type": "string", "minLength": 1},
+        "license": {"type": "string", "minLength": 1},
+        "generation_method": {"type": "string", "minLength": 1}
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "method"],
+      "properties": {
+        "status": {"enum": ["needs_review", "accepted", "rejected"]},
+        "method": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "text"],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1},
+        "text": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"task": {"const": "fact_recall"}}}, "then": {"properties": {"target": {"properties": {"route": {"const": "recall"}}}}}},
+    {"if": {"properties": {"task": {"const": "evidence_lookup"}}}, "then": {"properties": {"target": {"properties": {"route": {"const": "retrieve"}, "evidence": {"minItems": 1}}}}}},
+    {"if": {"properties": {"task": {"const": "derivation"}}}, "then": {"properties": {"target": {"properties": {"route": {"const": "derive"}, "derivation": {"minItems": 1}}}}}},
+    {"if": {"properties": {"task": {"const": "insufficient_evidence"}}}, "then": {"properties": {"target": {"properties": {"route": {"const": "abstain"}}}}}}
+  ]
+}
