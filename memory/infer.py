@@ -25,12 +25,14 @@ def main():
     from peft import PeftModel
     torch.set_num_threads(4)
     report = json.loads((args.adapter / 'run.json').read_text())
+    from enrichment import load, enrich_input
+    enrichment = load(args.adapter/'enrichment.json') if (args.adapter/'enrichment.json').exists() else None
     tokenizer = AutoTokenizer.from_pretrained(args.adapter, local_files_only=True)
     model = AutoModelForCausalLM.from_pretrained(report['base_model'], local_files_only=True, dtype=torch.float32)
     model = PeftModel.from_pretrained(model, args.adapter).eval()
     inputs = tokenizer.apply_chat_template([
         {'role': 'system', 'content': SYSTEM},
-        {'role': 'user', 'content': json.dumps({'question': args.question, 'context': context})}
+        {'role': 'user', 'content': json.dumps(enrich_input({'question': args.question, 'context': context}, enrichment) if enrichment else {'question': args.question, 'context': context})}
     ], tokenize=True, add_generation_prompt=True, return_tensors='pt', return_dict=True)
     if inputs['input_ids'].shape[1] + args.max_new_tokens > model.config.max_position_embeddings:
         parser.error('input and generation budget exceed model context window')

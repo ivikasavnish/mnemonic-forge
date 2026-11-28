@@ -13,9 +13,13 @@ SYSTEM = ('Choose route recall for learned facts, retrieve for supplied evidence
           'checkable solution steps). Do not invent evidence.')
 
 
-def encode_record(tokenizer, record, max_length):
+def encode_record(tokenizer, record, max_length, enrichment=None):
+    value = record["input"]
+    if enrichment is not None:
+        from enrichment import enrich_input
+        value = enrich_input(value, enrichment)
     messages = [{'role': 'system', 'content': SYSTEM},
-                {'role': 'user', 'content': json.dumps(record['input'])}]
+                {'role': 'user', 'content': json.dumps(value)}]
     prefix = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True)
     full = tokenizer.apply_chat_template(messages + [
         {'role': 'assistant', 'content': json.dumps(record['target'])}], tokenize=True)
@@ -44,6 +48,7 @@ def main():
     parser.add_argument('--device', choices=['cpu', 'cuda'], default='cpu')
     parser.add_argument('--threads', type=int, default=4)
     parser.add_argument('--init-adapter', type=Path, help='Continue adapter weights from earlier curriculum day')
+    parser.add_argument('--enrichment', type=Path, help='Frozen training-only lexical enrichment artifact')
     parser.add_argument('--resume', action='store_true', help='Resume completed optimizer checkpoint in output directory')
     parser.add_argument('--checkpoint-every', type=int, default=500)
     parser.add_argument('--log-every', type=int, default=25)
@@ -79,11 +84,15 @@ def main():
     if {r['split_group'] for r in train} & {r['split_group'] for r in evaluation}:
         raise ValueError('Source group leakage across train/eval')
     tokenizer = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
-    encoded = [encode_record(tokenizer, row, args.max_length) for row in train]
+    enrichment = None
+    if args.enrichment:
+        from enrichment import load
+        enrichment = load(args.enrichment)
+    encoded = [encode_record(tokenizer, row, args.max_length, enrichment) for row in train]
     selected = []
     for task in sorted({row['task'] for row in evaluation}):
         selected.extend([r for r in evaluation if r['task'] == task][:args.eval_per_task])
-    heldout = [encode_record(tokenizer, row, args.max_length) for row in selected]
+    heldout = [encode_record(tokenizer, row, args.max_length, enrichment) for row in selected]
     dtype = torch.bfloat16 if args.device == 'cuda' else torch.float32
     model = AutoModelForCausalLM.from_pretrained(args.model, local_files_only=True, dtype=dtype)
     model.config.use_cache = False
@@ -93,6 +102,8 @@ def main():
                 'max_length': args.max_length, 'device': args.device,
                 'init_adapter': str(args.init_adapter.resolve()) if args.init_adapter else None,
                 'eval_per_task': args.eval_per_task, 'recipe': 'lora-r8-a16-adamw-2e-4-v1'}
+    if args.enrichment:
+        identity['enrichment_sha256'] = hashlib.sha256(args.enrichment.read_bytes()).hexdigest()
     resumed = None
     adapter = args.init_adapter
     latest = args.output / 'latest.json'
@@ -172,9 +183,12 @@ def main():
             save_checkpoint(step+1)
     adapted = evaluate()
     model.save_pretrained(args.output)
+    if args.enrichment:
+        (args.output/'enrichment.json').write_bytes(args.enrichment.read_bytes())
     tokenizer.save_pretrained(args.output)
     report = {'base_model': str(Path(args.model).resolve()), 'steps': args.steps,
               'init_adapter': identity['init_adapter'], 'resumed_from_step': start_step,
+              'enrichment_sha256': identity.get('enrichment_sha256'),
               'seed': 42, 'device': args.device, 'train_records': len(train),
               'eval_records_total': len(evaluation), 'eval_records_measured': len(selected),
               'eval_ids': [r['id'] for r in selected], 'baseline_target_loss': baseline,

@@ -22,7 +22,7 @@ This extension explores a combined fine-tuning design with three connected parts
 The intended flow is source record → reviewed taxonomy → salient mnemonic key →
 structured memory supervision → LoRA fine-tuning with separately counted replay.
 The active baseline recipe currently trains the structured QA behaviors only;
-mnemonic keys and enriched taxonomy are not yet joint model inputs or losses.
+the production daily baseline keeps its original inputs. A separate opt-in experiment now injects frozen TF-IDF mnemonic keys and unverified lexical taxonomy candidates into prompts. No auxiliary loss or learned token salience is implemented.
 The Qwen LoRA experiment is separate from the repository's DeepSeek architecture.
 
 A meaningful next comparison is the same baseline versus mnemonic enrichment,
@@ -64,3 +64,19 @@ This repository publishes the added memory and taxonomy experiments, not the
 upstream DeepSeek architecture or its reported A100 training results.
 Source dataset attribution and pinned revisions are recorded by the preparation
 workflow. Preserve each dataset's applicable license and attribution requirements.
+
+## Combined prompt experiment
+
+`memory/enrichment.py` fits question-word document frequencies on training-source
+records only. It adds mnemonic keys and at most two lexical taxonomy candidates
+to inputs, never reading target answers. Candidates are explicitly unverified
+hints rather than evidence. `finetune.py --enrichment /path/to/enrichment.json`
+copies the frozen artifact into the adapter; generation evaluation and inference
+automatically use that artifact. Existing baseline runs remain compatible.
+
+`memory/run_comparison.py --model /path/to/model --data /path/to/prepared/data`
+compares 32 baseline updates and 32 enriched updates from the same base model.
+The data directory must contain `train.jsonl`, `eval.jsonl`, and `enrichment.json`.
+Results go to `comparison.json` after generation evaluation. This is a smoke
+comparison; reviewed taxonomy supervision, learned salience, retention measurement,
+and larger four-arm ablations remain pending.

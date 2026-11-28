@@ -43,6 +43,8 @@ def main():
     from peft import PeftModel
     torch.set_num_threads(4)
     run = json.loads((args.adapter / 'run.json').read_text())
+    from enrichment import load, enrich_input
+    enrichment = load(args.adapter/'enrichment.json') if (args.adapter/'enrichment.json').exists() else None
     tokenizer = AutoTokenizer.from_pretrained(args.adapter, local_files_only=True)
     base = AutoModelForCausalLM.from_pretrained(run['base_model'], local_files_only=True, dtype=torch.float32)
     model = PeftModel.from_pretrained(base, args.adapter).eval()
@@ -58,7 +60,7 @@ def main():
         with model.disable_adapter() if mode == 'base' else nullcontext():
             for row in selected:
                 messages = [{'role': 'system', 'content': SYSTEM},
-                            {'role': 'user', 'content': json.dumps(row['input'])}]
+                            {'role': 'user', 'content': json.dumps(enrich_input(row['input'], enrichment) if enrichment else row['input'])}]
                 inputs = tokenizer.apply_chat_template(messages, tokenize=True,
                     add_generation_prompt=True, return_tensors='pt', return_dict=True)
                 with torch.inference_mode():
